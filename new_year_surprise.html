@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2a1027">
+<title>A little surprise for you ❤️</title>
+<style>
+:root{--pink:#ff9fc8;--cream:#fff4f7;--wine:#2a1027}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow:hidden;color:var(--cream);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 20% 15%,#713451 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#4a244b 0,transparent 42%),linear-gradient(135deg,#170d20,#35152e 55%,#1a1025);display:grid;place-items:center}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:42px 42px;animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.12}to{opacity:.38}}
+.glow{position:fixed;width:260px;height:260px;border-radius:50%;background:#ff8fbe22;filter:blur(50px);animation:float 8s ease-in-out infinite alternate;pointer-events:none}
+.glow.one{top:5%;left:-70px}.glow.two{right:-80px;bottom:5%;animation-delay:-3s}
+@keyframes float{to{transform:translate(45px,-25px) scale(1.2)}}
+main{position:relative;z-index:1;width:min(90vw,650px);padding:36px 25px;text-align:center}
+.eyebrow{font:12px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#ffc1d9;margin-bottom:20px}
+h1{font-size:clamp(27px,6vw,43px);font-weight:normal;line-height:1.25;margin:0 0 22px;text-shadow:0 3px 25px #ff9fc855}
+.intro{font-size:clamp(18px,4vw,23px);line-height:1.6;margin:0 auto 30px;max-width:540px}
+button{border:1px solid #ffd0e2;background:linear-gradient(135deg,#f5a4c5,#d86b9b);color:#35152e;padding:15px 29px;border-radius:999px;font: bold 15px Arial,sans-serif;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 30px #e77eaa44;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-3px);box-shadow:0 12px 35px #e77eaa77}
+button:active{transform:scale(.97)}
+.hidden{display:none!important}
+.message{font-size:clamp(19px,4.4vw,25px);line-height:1.75;max-width:590px;margin:0 auto 28px;animation:rise .9s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.heart{display:inline-block;color:#ff9fc8;animation:beat 1.3s infinite}
+@keyframes beat{50%{transform:scale(1.25)}}
+.final-title{font-size:clamp(35px,8vw,60px);color:#ffd2e4;line-height:1.2;animation:rise .7s ease both}
+.sub{font:13px Arial,sans-serif;letter-spacing:2px;color:#ffc1d9;margin-top:18px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+.music-note{font:11px Arial,sans-serif;color:#e8b7ce;margin-top:22px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="glow one"></div><div class="glow two"></div>
+<canvas id="confetti"></canvas>
+<main>
+  <section id="start">
+    <div class="eyebrow">A little note for you</div>
+    <h1>Jaan, ye saal khatam hone se pehle main tumhe kuch batana chahta hoon…</h1>
+    <p class="intro">Ek chhoti si baat hai, dil se. ❤️</p>
+    <button id="open">♡ &nbsp; Tap to Open &nbsp; ♡</button>
+    <div class="music-note">♫ A little melody is waiting inside</div>
+  </section>
+  <section id="note" class="hidden">
+    <div class="eyebrow">From my heart to yours</div>
+    <p class="message">I don't know what the next 365 days have written for us, but if I could choose just one person to make memories with, share my silence with, find comfort in, and experience every little moment of life with, I would still choose you. Every single time. <span class="heart">❤️</span></p>
+    <button id="next">One more little surprise ✨</button>
+  </section>
+  <section id="end" class="hidden">
+    <div class="final-title">Happy New Year, Baby! ❤️</div>
+    <div class="sub">HERE'S TO MORE MEMORIES TOGETHER ✨</div>
+    <div style="font-size:38px;margin-top:25px">💗 🥂 💗</div>
+  </section>
+</main>
+<script>
+const start=document.getElementById('start'), note=document.getElementById('note'), end=document.getElementById('end');
+let audioCtx, melodyTimer;
+function music(){
+ try{
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+  let i=0;
+  function play(){
+   if(!audioCtx)return;
+   const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+   osc.type='sine';osc.frequency.value=notes[i++%notes.length];
+   gain.gain.setValueAtTime(0,audioCtx.currentTime);
+   gain.gain.linearRampToValueAtTime(.035,audioCtx.currentTime+.12);
+   gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+1.25);
+   osc.connect(gain);gain.connect(audioCtx.destination);
+   osc.start();osc.stop(audioCtx.currentTime+1.3);
+  }
+  play();melodyTimer=setInterval(play,850);
+ }catch(e){}
+}
+document.getElementById('open').addEventListener('click',()=>{start.classList.add('hidden');note.classList.remove('hidden');music()});
+document.getElementById('next').addEventListener('click',()=>{note.classList.add('hidden');end.classList.remove('hidden');burst()});
+const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');let pieces=[],animating=false;
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}addEventListener('resize',resize);resize();
+function burst(){
+ const colors=['#ff9fc8','#ffd166','#fff4f7','#d6a4ff','#ff6b9a'];
+ for(let i=0;i<180;i++)pieces.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*12,vy:(Math.random()*-10)-3,g:.13,size:Math.random()*7+3,rot:Math.random()*6,color:colors[i%colors.length],life:180});
+ if(!animating){animating=true;draw()}
+}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ pieces=pieces.filter(p=>p.life-->0&&p.y<canvas.height+30);
+ for(const p of pieces){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=.12;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);ctx.restore()}
+ if(pieces.length)requestAnimationFrame(draw);else animating=false;
+}
+</script>
+</body>
+</html>
